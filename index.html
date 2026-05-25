@@ -1,0 +1,2532 @@
+<!DOCTYPE html>
+<!-- saved from url=(0063)file:///C:/Users/Administrator/Desktop/data-viz-tool/index.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DevKit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com/">
+  <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+  <link href="./index_files/css2" rel="stylesheet">
+  <script src="./index_files/chart.umd.min.js.下载"></script>
+  <link href="./index_files/prism-tomorrow.min.css" rel="stylesheet">
+  <script src="./index_files/prism.min.js.下载"></script>
+  <script src="./index_files/prism-markup.min.js.下载"></script>
+  <script src="./index_files/prism-css.min.js.下载"></script>
+  <script src="./index_files/prism-javascript.min.js.下载"></script>
+  <script src="./index_files/prism-python.min.js.下载"></script>
+  <script src="./index_files/prism-json.min.js.下载"></script>
+  <style>
+    :root {
+      --bg: #050508;
+      --glass: rgba(255, 255, 255, 0.04);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --text: #f0f0f5;
+      --muted: #8b8b9e;
+      --blue: #6366f1;
+      --purple: #a855f7;
+      --cyan: #22d3ee;
+      --grad: linear-gradient(135deg, var(--blue), var(--purple));
+      --enter-dur: 500ms;
+      --enter-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.5;
+      cursor: none;
+    }
+
+    a, button, input, textarea, select, .dropzone, .feature-card[data-goto] {
+      cursor: none;
+    }
+
+    #particleCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ── Navbar ── */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 200;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+      background: transparent;
+      backdrop-filter: blur(0);
+      -webkit-backdrop-filter: blur(0);
+      border-bottom: 1px solid transparent;
+      transition: background 300ms ease, backdrop-filter 300ms ease,
+                  border-color 300ms ease, -webkit-backdrop-filter 300ms ease;
+    }
+
+    .navbar.scrolled {
+      background: rgba(5, 5, 8, 0.8);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom-color: transparent;
+    }
+
+    .navbar::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background: linear-gradient(90deg, #6366f1, #a855f7);
+      opacity: 0;
+      transition: opacity 300ms ease;
+      pointer-events: none;
+    }
+
+    .navbar.scrolled::after {
+      opacity: 1;
+    }
+
+    .nav-logo {
+      font-weight: 800;
+      font-size: 1.15rem;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 0.15rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 500;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+    .nav-links a.active {
+      color: var(--text);
+      background: rgba(99, 102, 241, 0.18);
+      box-shadow: inset 0 0 0 1px rgba(99, 102, 241, 0.3);
+    }
+
+    /* ── Sections ── */
+    .screen {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 5rem 2rem 3rem;
+    }
+
+    .screen-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity var(--enter-dur) var(--enter-ease),
+                  transform var(--enter-dur) var(--enter-ease);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-delay-1 { transition-delay: 100ms; }
+    .reveal-delay-2 { transition-delay: 200ms; }
+    .reveal-delay-3 { transition-delay: 300ms; }
+
+    /* ── Glass card ── */
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+    }
+
+    /* ── Buttons ── */
+    .btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .btn::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: inherit;
+      background: var(--grad);
+      opacity: 0;
+      filter: blur(14px);
+      z-index: -1;
+      transition: opacity 0.35s;
+    }
+
+    .btn:hover::before { opacity: 0.65; }
+    .btn:hover { transform: translateY(-2px); border-color: rgba(99, 102, 241, 0.4); }
+
+    .btn-primary {
+      background: var(--grad);
+      border: none;
+      color: #fff;
+      box-shadow: 0 4px 24px rgba(99, 102, 241, 0.4);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 8px 40px rgba(168, 85, 247, 0.5);
+    }
+
+    .btn-sm { padding: 0.5rem 1rem; font-size: 0.8rem; }
+    .btn-cyan { border-color: rgba(34, 211, 238, 0.35); color: var(--cyan); }
+
+    /* ═══ Screen 1: Hero ═══ */
+    #hero {
+      align-items: center;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .hero-glows {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .hero-glow {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.15;
+      pointer-events: none;
+    }
+
+    .hero-glow-1 {
+      width: 600px;
+      height: 600px;
+      background: #6366f1;
+      top: -15%;
+      left: -10%;
+      animation: glowDriftCW 20s ease-in-out infinite;
+    }
+
+    .hero-glow-2 {
+      width: 500px;
+      height: 500px;
+      background: #a855f7;
+      top: 35%;
+      right: -8%;
+      animation: glowDriftCCW 25s ease-in-out infinite;
+    }
+
+    .hero-glow-3 {
+      width: 400px;
+      height: 400px;
+      background: #22d3ee;
+      bottom: 5%;
+      left: 40%;
+      animation: glowFloat 18s ease-in-out infinite;
+    }
+
+    @keyframes glowDriftCW {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      33% { transform: translate(80px, 50px) rotate(120deg); }
+      66% { transform: translate(40px, 100px) rotate(240deg); }
+    }
+
+    @keyframes glowDriftCCW {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      50% { transform: translate(-70px, -60px) rotate(-180deg); }
+    }
+
+    @keyframes glowFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-70px); }
+    }
+
+    #hero .screen-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-title {
+      font-size: clamp(4rem, 14vw, 9rem);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 0.95;
+      margin-bottom: 1.5rem;
+      will-change: transform;
+    }
+
+    .hero-letter {
+      display: inline-block;
+      background: linear-gradient(135deg, #fff 10%, var(--blue) 45%, var(--purple) 75%, var(--cyan) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      opacity: 0;
+      transform: translateY(30px);
+      animation: heroLetterIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes heroLetterIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .typewriter {
+      font-size: clamp(1rem, 2.5vw, 1.35rem);
+      color: var(--muted);
+      min-height: 2em;
+      margin-bottom: 2.5rem;
+      will-change: transform;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    .typewriter.ready {
+      opacity: 1;
+    }
+
+    #particleCanvas.parallax-bg {
+      will-change: transform;
+    }
+
+    .typewriter span { color: var(--cyan); }
+
+    .scroll-hint {
+      position: fixed;
+      left: 2rem;
+      bottom: 2rem;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      color: var(--muted);
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .scroll-arrow {
+      width: 20px;
+      height: 20px;
+      border-right: 2px solid var(--cyan);
+      border-bottom: 2px solid var(--cyan);
+      transform: rotate(45deg);
+      animation: bounceArrow 1.6s ease-in-out infinite;
+    }
+
+    @keyframes bounceArrow {
+      0%, 100% { transform: rotate(45deg) translateY(0); opacity: 0.5; }
+      50% { transform: rotate(45deg) translateY(8px); opacity: 1; }
+    }
+
+    /* ═══ Screen 2: Features ═══ */
+    .section-title {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.5rem;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      margin-bottom: 2.5rem;
+      font-size: 1rem;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+      perspective: 1000px;
+    }
+
+    .feature-card {
+      position: relative;
+      padding: 0;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform 600ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.4s;
+      will-change: transform;
+    }
+
+    .feature-card[data-goto] { cursor: none; }
+
+    /* Feature card directional enter */
+    .card-enter {
+      opacity: 0;
+      transition: opacity 600ms cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .card-enter-from-left { transform: translateX(-60px); }
+    .card-enter-from-bottom { transform: translateY(60px); }
+    .card-enter-from-right { transform: translateX(60px); }
+
+    .card-enter.visible {
+      opacity: 1;
+      transform: translate(0, 0);
+    }
+
+    .card-enter-delay-1 { transition-delay: 0ms; }
+    .card-enter-delay-2 { transition-delay: 150ms; }
+    .card-enter-delay-3 { transition-delay: 300ms; }
+
+    .feature-card .card-glow {
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.04) 40%, transparent 70%);
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      transition: opacity 0.35s;
+      z-index: 1;
+    }
+
+    .feature-card.is-tilting .card-glow { opacity: 1; }
+
+    .feature-card .card-tilt-inner {
+      position: relative;
+      z-index: 2;
+      padding: 1.75rem;
+      transform: translateZ(20px);
+    }
+
+    .feature-card .icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--grad);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      margin-bottom: 1rem;
+    }
+
+    .feature-card h3 { font-size: 1.15rem; margin-bottom: 0.5rem; }
+    .feature-card p { color: var(--muted); font-size: 0.9rem; }
+    .feature-card.soon { opacity: 0.7; }
+
+    /* Impact stats (Screen 2) */
+    .impact-stats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: baseline;
+      gap: 0.5rem 1.25rem;
+      margin-top: 3rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--glass-border);
+    }
+
+    .impact-stat {
+      display: flex;
+      align-items: baseline;
+      gap: 0.35rem;
+    }
+
+    .impact-num {
+      font-size: clamp(2rem, 5vw, 3.25rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+    }
+
+    .impact-label {
+      font-size: clamp(0.85rem, 2vw, 1rem);
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .impact-sep {
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      font-weight: 300;
+      color: rgba(255, 255, 255, 0.15);
+      user-select: none;
+    }
+
+    .badge-soon {
+      display: inline-block;
+      margin-top: 0.75rem;
+      font-size: 0.7rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.12);
+      color: var(--cyan);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+    }
+
+    /* ═══ Screen 3: Data Viz ═══ */
+    #dataviz .screen-inner { max-width: 1200px; }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .stat-card {
+      padding: 1rem 1.25rem;
+      text-align: center;
+    }
+
+    .stat-card .num {
+      font-size: 1.75rem;
+      font-weight: 800;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-card .lbl {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    .dropzone {
+      border: 2px dashed rgba(99, 102, 241, 0.35);
+      border-radius: 14px;
+      padding: 2rem;
+      text-align: center;
+      cursor: pointer;
+      margin-bottom: 1rem;
+      transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--purple);
+      background: rgba(99, 102, 241, 0.06);
+      box-shadow: 0 0 32px rgba(168, 85, 247, 0.25);
+    }
+
+    .dropzone input { display: none; }
+    .dropzone p { color: var(--muted); font-size: 0.9rem; }
+    .dropzone strong { color: var(--text); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+      align-items: center;
+    }
+
+    .toolbar input[type="search"] {
+      flex: 1;
+      min-width: 180px;
+      padding: 0.55rem 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--glass-border);
+      background: rgba(0, 0, 0, 0.3);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .toolbar input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+
+    .alert-bar {
+      font-size: 0.8rem;
+      padding: 0.6rem 1rem;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    .alert-bar.show {
+      display: block;
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      color: #fcd34d;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      margin-bottom: 1.25rem;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { padding: 0.55rem 0.85rem; text-align: left; border-bottom: 1px solid var(--glass-border); }
+    th {
+      position: sticky;
+      top: 0;
+      background: rgba(10, 10, 18, 0.95);
+      color: var(--muted);
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+    th:hover { color: var(--text); }
+    th.sorted-asc::after { content: " ↑"; color: var(--cyan); }
+    th.sorted-desc::after { content: " ↓"; color: var(--cyan); }
+
+    tr.row-null td { background: rgba(251, 113, 133, 0.08); }
+    tr.row-dup td { background: rgba(251, 191, 36, 0.08); }
+    tr:hover td { background: rgba(99, 102, 241, 0.06); }
+
+    .chart-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+
+    .chart-row select {
+      padding: 0.4rem 0.7rem;
+      border-radius: 8px;
+      border: 1px solid var(--glass-border);
+      background: rgba(0, 0, 0, 0.35);
+      color: var(--text);
+      font-size: 0.8rem;
+    }
+
+    .chart-box { height: 260px; position: relative; }
+
+    .empty-data {
+      text-align: center;
+      padding: 2rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* ═══ Screen 4: Prompt ═══ */
+    .scene-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .scene-chip {
+      padding: 0.55rem 1.1rem;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.25s;
+      font-family: inherit;
+    }
+
+    .scene-chip:hover { border-color: var(--blue); color: var(--text); }
+    .scene-chip.active {
+      background: rgba(99, 102, 241, 0.2);
+      border-color: var(--blue);
+      color: var(--text);
+      box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+    }
+
+    .prompt-form label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .prompt-form textarea {
+      width: 100%;
+      min-height: 72px;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--glass-border);
+      background: rgba(0, 0, 0, 0.35);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      resize: vertical;
+      margin-bottom: 1rem;
+      outline: none;
+    }
+
+    .prompt-form textarea:focus {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.15);
+    }
+
+    .template-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .output-box {
+      padding: 1.25rem;
+      min-height: 140px;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: var(--muted);
+      white-space: pre-wrap;
+      position: relative;
+    }
+
+    .output-box.has-content { color: var(--text); }
+
+    .output-box.is-typing {
+      border-right: 2px solid var(--cyan);
+      margin-right: -2px;
+      animation: outputCaret 0.7s step-end infinite;
+    }
+
+    @keyframes outputCaret {
+      50% { border-color: transparent; }
+    }
+
+    .output-actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn.loading {
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    .btn.loading::after {
+      content: "";
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-left: 0.5rem;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ═══ Screen 5: Footer ═══ */
+    #footer {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      min-height: 100vh;
+    }
+
+    .footer-text {
+      font-size: clamp(1.25rem, 3vw, 1.75rem);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      background: linear-gradient(90deg, var(--blue), var(--cyan), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .footer-sub {
+      margin-top: 0.75rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    /* ═══ Custom cursor & comet trail ═══ */
+    #cursorDot,
+    .cursor-trail-dot {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      will-change: left, top;
+    }
+
+    #cursorDot {
+      width: 12px;
+      height: 12px;
+      background: #6366f1;
+      box-shadow: 0 0 12px #6366f1, 0 0 24px rgba(99, 102, 241, 0.6);
+    }
+
+    .cursor-trail-dot {
+      background: #6366f1;
+    }
+
+    /* ═══ Screen: Code Beautifier ═══ */
+    #codebeautifier .screen-inner { max-width: 1200px; }
+
+    .beautifier-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .beautifier-toolbar select {
+      padding: 0.5rem 0.85rem;
+      border-radius: 10px;
+      border: 1px solid var(--glass-border);
+      background: rgba(0, 0, 0, 0.4);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+    }
+
+    .beautifier-panels {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      min-height: 360px;
+    }
+
+    @media (max-width: 900px) {
+      .beautifier-panels { grid-template-columns: 1fr; }
+    }
+
+    .code-panel {
+      display: flex;
+      flex-direction: column;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0.35);
+    }
+
+    .code-panel-label {
+      padding: 0.5rem 1rem;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    #codeInput {
+      flex: 1;
+      min-height: 320px;
+      padding: 1rem;
+      border: none;
+      background: #0c0c12;
+      color: #e2e8f0;
+      font-family: "Consolas", "Monaco", "Courier New", monospace;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      resize: vertical;
+      outline: none;
+    }
+
+    .code-output-wrap {
+      flex: 1;
+      min-height: 320px;
+      overflow: auto;
+      margin: 0;
+      background: #0c0c12;
+      opacity: 0;
+      transition: opacity 300ms ease;
+    }
+
+    .code-output-wrap.visible { opacity: 1; }
+
+    .code-output-wrap pre {
+      margin: 0 !important;
+      padding: 1rem !important;
+      min-height: 100%;
+      background: transparent !important;
+      border-radius: 0;
+    }
+
+    .code-output-wrap code {
+      font-family: "Consolas", "Monaco", "Courier New", monospace !important;
+      font-size: 0.82rem !important;
+      line-height: 1.55 !important;
+      white-space: pre !important;
+    }
+
+    /* Scroll progress bar */
+    #scrollProgress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      z-index: 10001;
+      pointer-events: none;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    #scrollProgressFill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #6366f1, #a855f7);
+      box-shadow: 0 1px 12px rgba(99, 102, 241, 0.7), 0 2px 20px rgba(168, 85, 247, 0.45);
+      transition: width 0.08s linear;
+    }
+
+    /* Matrix easter egg */
+    #matrixOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10050;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    #matrixOverlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #matrixOverlay.fade-out { opacity: 0; }
+
+    #matrixCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    #matrixMessage {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10051;
+      font-size: 0.8rem;
+      color: #4ade80;
+      letter-spacing: 0.04em;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+      text-shadow: 0 0 12px rgba(74, 222, 128, 0.6);
+    }
+
+    #matrixMessage.show { opacity: 1; }
+
+    @media (max-width: 768px) {
+      .navbar { padding: 0 1rem; }
+      .nav-links a { padding: 0.35rem 0.5rem; font-size: 0.72rem; }
+      .scroll-hint { left: 1rem; bottom: 1rem; }
+      .screen { padding: 4.5rem 1.25rem 2rem; }
+      .impact-sep { display: none; }
+      .impact-stats { flex-direction: column; align-items: center; gap: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <div id="scrollProgress" aria-hidden="true"><div id="scrollProgressFill" style="width: 0%;"></div></div>
+  <div id="matrixOverlay" aria-hidden="true">
+    <canvas id="matrixCanvas"></canvas>
+  </div>
+  <p id="matrixMessage" aria-hidden="true">You found the easter egg. Welcome, developer.</p>
+
+  <canvas id="particleCanvas" class="parallax-bg" aria-hidden="true" width="1838" height="1015" style="transform: translateY(0px);"></canvas>
+  <div id="cursorDot" aria-hidden="true" style="left: 1828px; top: 383px;"></div>
+  <div id="cursorTrail" aria-hidden="true"><div class="cursor-trail-dot" style="width: 8px; height: 8px; opacity: 0.55; box-shadow: rgba(99, 102, 241, 0.5) 0px 0px 6px; left: 1828px; top: 383px;"></div><div class="cursor-trail-dot" style="width: 7.74px; height: 7.74px; opacity: 0.5225; box-shadow: rgba(99, 102, 241, 0.475) 0px 0px 5.7px; left: 1828px; top: 383px;"></div><div class="cursor-trail-dot" style="width: 7.48px; height: 7.48px; opacity: 0.495; box-shadow: rgba(99, 102, 241, 0.45) 0px 0px 5.4px; left: 1828px; top: 383px;"></div><div class="cursor-trail-dot" style="width: 7.22px; height: 7.22px; opacity: 0.4675; box-shadow: rgba(99, 102, 241, 0.424) 0px 0px 5.1px; left: 1828px; top: 383px;"></div><div class="cursor-trail-dot" style="width: 6.96px; height: 6.96px; opacity: 0.44; box-shadow: rgba(99, 102, 241, 0.4) 0px 0px 4.8px; left: 1828px; top: 383px;"></div><div class="cursor-trail-dot" style="width: 6.7px; height: 6.7px; opacity: 0.4125; box-shadow: rgba(99, 102, 241, 0.376) 0px 0px 4.5px; left: 1828px; top: 383px;"></div><div class="cursor-trail-dot" style="width: 6.44px; height: 6.44px; opacity: 0.385; box-shadow: rgba(99, 102, 241, 0.35) 0px 0px 4.2px; left: 1828px; top: 383px;"></div><div class="cursor-trail-dot" style="width: 6.18px; height: 6.18px; opacity: 0.3575; box-shadow: rgba(99, 102, 241, 0.325) 0px 0px 3.9px; left: 1828px; top: 383px;"></div><div class="cursor-trail-dot" style="width: 5.92px; height: 5.92px; opacity: 0.33; box-shadow: rgba(99, 102, 241, 0.3) 0px 0px 3.6px; left: 1828px; top: 383px;"></div><div class="cursor-trail-dot" style="width: 5.66px; height: 5.66px; opacity: 0.3025; box-shadow: rgba(99, 102, 241, 0.275) 0px 0px 3.3px; left: 1828px; top: 383px;"></div><div class="cursor-trail-dot" style="width: 5.4px; height: 5.4px; opacity: 0.275; box-shadow: rgba(99, 102, 241, 0.25) 0px 0px 3px; left: 1828px; top: 383px;"></div><div class="cursor-trail-dot" style="width: 5.14px; height: 5.14px; opacity: 0.2475; box-shadow: rgba(99, 102, 241, 0.224) 0px 0px 2.7px; left: 1828px; top: 383px;"></div><div class="cursor-trail-dot" style="width: 4.88px; height: 4.88px; opacity: 0.22; box-shadow: rgba(99, 102, 241, 0.2) 0px 0px 2.4px; left: 1828px; top: 383px;"></div><div class="cursor-trail-dot" style="width: 4.62px; height: 4.62px; opacity: 0.1925; box-shadow: rgba(99, 102, 241, 0.176) 0px 0px 2.1px; left: 1828px; top: 383px;"></div><div class="cursor-trail-dot" style="width: 4.36px; height: 4.36px; opacity: 0.165; box-shadow: rgba(99, 102, 241, 0.15) 0px 0px 1.8px; left: 1828px; top: 383px;"></div><div class="cursor-trail-dot" style="width: 4.1px; height: 4.1px; opacity: 0.1375; box-shadow: rgba(99, 102, 241, 0.125) 0px 0px 1.5px; left: 1828px; top: 383px;"></div><div class="cursor-trail-dot" style="width: 3.84px; height: 3.84px; opacity: 0.11; box-shadow: rgba(99, 102, 241, 0.098) 0px 0px 1.2px; left: 1828px; top: 383px;"></div><div class="cursor-trail-dot" style="width: 3.58px; height: 3.58px; opacity: 0.0825; box-shadow: rgba(99, 102, 241, 0.075) 0px 0px 0.9px; left: 1828px; top: 383px;"></div><div class="cursor-trail-dot" style="width: 3.32px; height: 3.32px; opacity: 0.055; box-shadow: rgba(99, 102, 241, 0.05) 0px 0px 0.6px; left: 1828px; top: 383px;"></div><div class="cursor-trail-dot" style="width: 3.06px; height: 3.06px; opacity: 0.0275; box-shadow: rgba(99, 102, 241, 0.024) 0px 0px 0.3px; left: 1828px; top: 383px;"></div></div>
+
+  <nav class="navbar" id="navbar">
+    <a href="file:///C:/Users/Administrator/Desktop/data-viz-tool/index.html#hero" class="nav-logo">DevKit</a>
+    <ul class="nav-links">
+      <li><a href="file:///C:/Users/Administrator/Desktop/data-viz-tool/index.html#hero" data-section="hero" class="active">Home</a></li>
+      <li><a href="file:///C:/Users/Administrator/Desktop/data-viz-tool/index.html#dataviz" data-section="dataviz" class="">Data Viz</a></li>
+      <li><a href="file:///C:/Users/Administrator/Desktop/data-viz-tool/index.html#prompt" data-section="prompt" class="">Prompt Lab</a></li>
+      <li><a href="file:///C:/Users/Administrator/Desktop/data-viz-tool/index.html#codebeautifier" data-section="codebeautifier" class="">Code</a></li>
+      <li><a href="file:///C:/Users/Administrator/Desktop/data-viz-tool/index.html#footer" data-section="footer" class="">About</a></li>
+    </ul>
+  </nav>
+
+  <div class="scroll-hint" id="scrollHint" style="opacity: 1;">
+    <span>scroll to explore</span>
+    <div class="scroll-arrow"></div>
+  </div>
+
+  <!-- Screen 1 -->
+  <section id="hero" class="screen" data-section="hero">
+    <div class="hero-glows" aria-hidden="true">
+      <div class="hero-glow hero-glow-1"></div>
+      <div class="hero-glow hero-glow-2"></div>
+      <div class="hero-glow hero-glow-3"></div>
+    </div>
+    <div class="screen-inner">
+      <h1 class="hero-title" id="heroTitle" style="transform: translateY(0px);"><span class="hero-letter" style="animation-delay: 0ms;">D</span><span class="hero-letter" style="animation-delay: 80ms;">e</span><span class="hero-letter" style="animation-delay: 160ms;">v</span><span class="hero-letter" style="animation-delay: 240ms;">K</span><span class="hero-letter" style="animation-delay: 320ms;">i</span><span class="hero-letter" style="animation-delay: 400ms;">t</span></h1>
+      <p class="typewriter ready" id="typewriter" style="transform: translateY(0px);"><span>Think Less. Build More.</span>|</p>
+      <button type="button" class="btn btn-primary reveal visible" id="exploreBtn" style="opacity: 1;">Start Building →</button>
+    </div>
+  </section>
+
+  <!-- Screen 2 -->
+  <section id="features" class="screen" data-section="features">
+    <div class="screen-inner">
+      <h2 class="section-title reveal visible">Two tools. Infinite possibilities.</h2>
+      <p class="section-sub reveal reveal-delay-1 visible">Built for developers who think in systems.</p>
+      <div class="feature-grid">
+        <article class="glass feature-card tilt-card card-enter card-enter-from-left card-enter-delay-1 visible" data-goto="dataviz">
+          <div class="card-glow"></div>
+          <div class="card-tilt-inner">
+            <div class="icon">📊</div>
+            <h3>Data Visualizer</h3>
+            <p>Drop a file. See the truth. No setup, no noise — just signal.</p>
+          </div>
+        </article>
+        <article class="glass feature-card tilt-card card-enter card-enter-from-bottom card-enter-delay-2 visible" data-goto="prompt">
+          <div class="card-glow"></div>
+          <div class="card-tilt-inner">
+            <div class="icon">✨</div>
+            <h3>Prompt Lab</h3>
+            <p>Stop guessing. Start prompting. Engineer your AI interactions like a pro.</p>
+          </div>
+        </article>
+        <article class="glass feature-card tilt-card soon card-enter card-enter-from-right card-enter-delay-3 visible" style="transform: perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px);">
+          <div class="card-glow" style="left: 102.137px; top: 82.2px;"></div>
+          <div class="card-tilt-inner">
+            <div class="icon">🚀</div>
+            <h3>More coming.</h3>
+            <p>The toolkit is growing. Stay sharp.</p>
+          </div>
+        </article>
+      </div>
+
+      <div class="impact-stats reveal visible" id="impactStats">
+        <div class="impact-stat">
+          <span class="impact-num" data-target="3" data-suffix="">3</span>
+          <span class="impact-label">Tools</span>
+        </div>
+        <span class="impact-sep">/</span>
+        <div class="impact-stat">
+          <span class="impact-num" data-target="1000" data-suffix="+">1000+</span>
+          <span class="impact-label">Users</span>
+        </div>
+        <span class="impact-sep">/</span>
+        <div class="impact-stat">
+          <span class="impact-num" data-target="0" data-suffix="">0</span>
+          <span class="impact-label">Backend</span>
+        </div>
+        <span class="impact-sep">/</span>
+        <div class="impact-stat">
+          <span class="impact-num" data-infinity="true">∞</span>
+          <span class="impact-label">Possibilities</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Screen 3 -->
+  <section id="dataviz" class="screen" data-section="dataviz">
+    <div class="screen-inner">
+      <h2 class="section-title reveal visible">Data Visualizer</h2>
+      <p class="section-sub reveal reveal-delay-1 visible">Upload once. Understand everything.</p>
+
+      <div class="glass reveal reveal-delay-1 visible" style="padding:1.25rem">
+        <div class="dropzone" id="dropzone">
+          <p><strong>Drop your CSV or JSON here</strong></p>
+          <input type="file" id="fileInput" accept=".json,.csv,application/json,text/csv">
+        </div>
+
+        <div class="stats-row" id="statsRow" style="display:none">
+          <div class="glass stat-card"><div class="num" id="statRows">0</div><div class="lbl">Rows</div></div>
+          <div class="glass stat-card"><div class="num" id="statCols">0</div><div class="lbl">Columns</div></div>
+          <div class="glass stat-card"><div class="num" id="statNull">0</div><div class="lbl">Empty cells</div></div>
+          <div class="glass stat-card"><div class="num" id="statDup">0</div><div class="lbl">Duplicate rows</div></div>
+        </div>
+
+        <div class="alert-bar" id="alertBar"></div>
+
+        <div id="dataPanel" style="display:none">
+          <div class="toolbar">
+            <input type="search" id="searchInput" placeholder="Search any column…">
+            <button type="button" class="btn btn-sm btn-primary" id="exportBtn">Export CSV</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead id="tableHead"></thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+          <div class="chart-row">
+            <select id="labelCol"></select>
+            <select id="valueCol"></select>
+            <button type="button" class="btn btn-sm" data-chart="bar">Bar</button>
+            <button type="button" class="btn btn-sm" data-chart="line">Line</button>
+            <button type="button" class="btn btn-sm" data-chart="pie">Pie</button>
+          </div>
+          <div class="chart-box glass" style="padding:1rem">
+            <canvas id="chartCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="empty-data" id="emptyData">Upload a data file to start analyzing</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Screen 4 -->
+  <section id="prompt" class="screen" data-section="prompt">
+    <div class="screen-inner">
+      <h2 class="section-title reveal visible">Prompt Lab</h2>
+      <p class="section-sub reveal reveal-delay-1 visible">Your ideas deserve better prompts.</p>
+
+      <div class="glass reveal reveal-delay-1 visible" style="padding:1.5rem">
+        <div class="scene-grid" id="sceneGrid">
+          <button type="button" class="scene-chip active" data-scene="writing">Writing</button>
+          <button type="button" class="scene-chip" data-scene="code">Code</button>
+          <button type="button" class="scene-chip" data-scene="design">Design</button>
+          <button type="button" class="scene-chip" data-scene="marketing">Marketing</button>
+          <button type="button" class="scene-chip" data-scene="analysis">Analysis</button>
+        </div>
+
+        <div class="template-row">
+          <button type="button" class="btn btn-sm btn-cyan" data-template="0">Example 1</button>
+          <button type="button" class="btn btn-sm btn-cyan" data-template="1">Example 2</button>
+          <button type="button" class="btn btn-sm btn-cyan" data-template="2">Example 3</button>
+        </div>
+
+        <div class="prompt-form">
+          <label>Goal</label>
+          <textarea id="goalInput" placeholder="What do you want to achieve?"></textarea>
+          <label>Audience &amp; style</label>
+          <textarea id="audienceInput" placeholder="Target reader, tone, expertise level…"></textarea>
+          <label>Extra requirements</label>
+          <textarea id="extraInput" placeholder="Format, length, constraints…"></textarea>
+        </div>
+
+        <button type="button" class="btn btn-primary" id="generateBtn">Generate Prompt →</button>
+
+        <div class="output-box glass" id="outputBox" style="margin-top:1.25rem">Your prompt will appear here...</div>
+        <div class="output-actions">
+          <button type="button" class="btn btn-sm" id="copyBtn" disabled="">Copy to Clipboard</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Screen: Code Beautifier -->
+  <section id="codebeautifier" class="screen" data-section="codebeautifier">
+    <div class="screen-inner">
+      <h2 class="section-title reveal visible">Code Beautifier</h2>
+      <p class="section-sub reveal reveal-delay-1 visible">Paste messy code. Get clean code.</p>
+
+      <div class="glass reveal reveal-delay-1 visible" style="padding:1.25rem">
+        <div class="beautifier-toolbar">
+          <select id="codeLang">
+            <option value="javascript">JavaScript</option>
+            <option value="python">Python</option>
+            <option value="markup">HTML</option>
+            <option value="css">CSS</option>
+            <option value="json">JSON</option>
+          </select>
+          <button type="button" class="btn btn-primary btn-sm" id="beautifyBtn">Beautify →</button>
+          <button type="button" class="btn btn-sm" id="copyCodeBtn">Copy Code</button>
+        </div>
+        <div class="beautifier-panels">
+          <div class="code-panel">
+            <div class="code-panel-label">Input</div>
+            <textarea id="codeInput" spellcheck="false" placeholder="// Paste your code here..."></textarea>
+          </div>
+          <div class="code-panel">
+            <div class="code-panel-label">Output</div>
+            <div class="code-output-wrap" id="codeOutputWrap">
+              <pre class="language-javascript" tabindex="0"><code id="codeOutput" class="language-javascript"></code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Screen 5 -->
+  <section id="footer" class="screen" data-section="footer">
+    <div class="screen-inner reveal">
+      <p class="footer-text">Built with AI · Powered by Cursor</p>
+      <p class="footer-sub">DevKit — A developer's arsenal, forged in the age of AI.</p>
+    </div>
+  </section>
+
+  <script>
+    /* ═══════════════════════════════════════
+       PARTICLE SYSTEM
+    ═══════════════════════════════════════ */
+    const canvas = document.getElementById("particleCanvas");
+    const ctx = canvas.getContext("2d");
+    const PARTICLE_COUNT = 200;
+    const LINK_DIST = 120;
+    const MOUSE_RADIUS = 150;
+    const MOUSE_FORCE = 0.08;
+
+    let particles = [];
+    let mouse = { x: -9999, y: -9999 };
+    let burstTriggered = false;
+    let burstActive = false;
+    let burstStart = 0;
+    const BURST_GATHER_MS = 1500;
+    const BURST_EXPLODE_MS = 600;
+    let burstCenter = { x: 0, y: 0 };
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      burstCenter = { x: canvas.width / 2, y: canvas.height / 2 };
+    }
+
+    function lerpColor(t) {
+      const r = Math.round(99 + (168 - 99) * t);
+      const g = Math.round(102 + (85 - 102) * t);
+      const b = Math.round(241 + (247 - 241) * t);
+      return `rgba(${r},${g},${b},`;
+    }
+
+    function initParticles() {
+      particles = [];
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        const t = Math.random();
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          vx: (Math.random() - 0.5) * 0.4,
+          vy: (Math.random() - 0.5) * 0.4,
+          r: Math.random() * 1.5 + 0.8,
+          t,
+          baseT: t,
+        });
+      }
+    }
+
+    function triggerBurst() {
+      if (burstTriggered) return;
+      burstTriggered = true;
+      burstActive = true;
+      burstStart = performance.now();
+      burstCenter = { x: canvas.width / 2, y: canvas.height / 2 };
+    }
+
+    function updateParticles() {
+      if (burstActive) {
+        const elapsed = performance.now() - burstStart;
+        if (elapsed < BURST_GATHER_MS) {
+          const t = elapsed / BURST_GATHER_MS;
+          const strength = 0.05 + t * 0.18;
+          particles.forEach((p) => {
+            const dx = burstCenter.x - p.x;
+            const dy = burstCenter.y - p.y;
+            p.x += dx * strength;
+            p.y += dy * strength;
+            p.vx *= 0.8;
+            p.vy *= 0.8;
+          });
+          return;
+        }
+        if (elapsed < BURST_GATHER_MS + BURST_EXPLODE_MS) {
+          particles.forEach((p) => {
+            const dx = p.x - burstCenter.x;
+            const dy = p.y - burstCenter.y;
+            const dist = Math.hypot(dx, dy) || 1;
+            p.vx += (dx / dist) * 5;
+            p.vy += (dy / dist) * 5;
+            p.x += p.vx * 1.2;
+            p.y += p.vy * 1.2;
+          });
+          return;
+        }
+        burstActive = false;
+      }
+
+      particles.forEach((p) => {
+        const dx = mouse.x - p.x;
+        const dy = mouse.y - p.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < MOUSE_RADIUS && dist > 0) {
+          const f = (1 - dist / MOUSE_RADIUS) * MOUSE_FORCE;
+          p.vx += (dx / dist) * f;
+          p.vy += (dy / dist) * f;
+        }
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.99;
+        p.vy *= 0.99;
+        if (p.x < 0 || p.x > canvas.width) { p.vx *= -1; p.x = Math.max(0, Math.min(canvas.width, p.x)); }
+        if (p.y < 0 || p.y > canvas.height) { p.vy *= -1; p.y = Math.max(0, Math.min(canvas.height, p.y)); }
+        p.t = p.baseT + Math.sin(Date.now() * 0.001 + p.x * 0.01) * 0.15;
+      });
+    }
+
+    function drawParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const a = particles[i];
+          const b = particles[j];
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < LINK_DIST) {
+            const alpha = (1 - d / LINK_DIST) * 0.35;
+            ctx.strokeStyle = lerpColor((a.t + b.t) / 2) + alpha + ")";
+            ctx.lineWidth = 0.6;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+        }
+      }
+      particles.forEach((p) => {
+        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 3);
+        g.addColorStop(0, lerpColor(p.t) + "0.9)");
+        g.addColorStop(1, lerpColor(p.t) + "0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * 2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function loop() {
+      updateParticles();
+      drawParticles();
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener("resize", () => { resizeCanvas(); });
+    window.addEventListener("mousemove", (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
+    window.addEventListener("mouseleave", () => { mouse.x = -9999; mouse.y = -9999; });
+    resizeCanvas();
+    initParticles();
+    loop();
+
+    /* ═══════════════════════════════════════
+       HERO TITLE LETTERS + TYPEWRITER
+    ═══════════════════════════════════════ */
+    const phrases = [
+      "Think Less. Build More.",
+      "Data is your superpower.",
+      "Prompts are the new code.",
+    ];
+    let phraseIdx = 0;
+    let charIdx = 0;
+    let deleting = false;
+    let typewriterStarted = false;
+    const twEl = document.getElementById("typewriter");
+
+    function typeTick() {
+      const phrase = phrases[phraseIdx];
+      if (!deleting) {
+        twEl.innerHTML = '<span>' + phrase.slice(0, charIdx + 1) + "</span>|";
+        charIdx++;
+        if (charIdx === phrase.length) {
+          setTimeout(() => { deleting = true; typeTick(); }, 1800);
+          return;
+        }
+      } else {
+        twEl.innerHTML = '<span>' + phrase.slice(0, charIdx) + "</span>|";
+        charIdx--;
+        if (charIdx < 0) {
+          deleting = false;
+          charIdx = 0;
+          phraseIdx = (phraseIdx + 1) % phrases.length;
+        }
+      }
+      setTimeout(typeTick, deleting ? 40 : 80);
+    }
+
+    function initHeroTitle() {
+      const text = "DevKit";
+      const titleEl = document.getElementById("heroTitle");
+      text.split("").forEach((ch, i) => {
+        const span = document.createElement("span");
+        span.className = "hero-letter";
+        span.textContent = ch;
+        span.style.animationDelay = i * 80 + "ms";
+        titleEl.appendChild(span);
+      });
+      const animEnd = (text.length - 1) * 80 + 550 + 120;
+      setTimeout(() => {
+        twEl.classList.add("ready");
+        if (!typewriterStarted) {
+          typewriterStarted = true;
+          typeTick();
+        }
+        const exploreBtn = document.getElementById("exploreBtn");
+        exploreBtn.style.opacity = "1";
+        exploreBtn.classList.add("visible");
+      }, animEnd);
+    }
+
+    initHeroTitle();
+
+    /* ═══════════════════════════════════════
+       HERO PARALLAX + SCROLL PROGRESS
+    ═══════════════════════════════════════ */
+    const heroTitle = document.getElementById("heroTitle");
+    const typewriterEl = document.getElementById("typewriter");
+    const particleCanvasEl = document.getElementById("particleCanvas");
+    const scrollProgressFill = document.getElementById("scrollProgressFill");
+
+    const navbarEl = document.getElementById("navbar");
+
+    function onScroll() {
+      const scrollY = window.scrollY;
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docH > 0 ? (scrollY / docH) * 100 : 0;
+      scrollProgressFill.style.width = progress + "%";
+
+      if (navbarEl) {
+        navbarEl.classList.toggle("scrolled", scrollY > 50);
+      }
+
+      if (heroTitle) {
+        heroTitle.style.transform = `translateY(${scrollY * 0.3}px)`;
+      }
+      if (typewriterEl) {
+        typewriterEl.style.transform = `translateY(${scrollY * 0.5}px)`;
+      }
+      if (particleCanvasEl) {
+        particleCanvasEl.style.transform = `translateY(${scrollY * 0.1}px)`;
+      }
+    }
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    /* ═══════════════════════════════════════
+       IMPACT STATS COUNTER
+    ═══════════════════════════════════════ */
+    let impactStatsAnimated = false;
+
+    function animateCounter(el, duration = 1600) {
+      if (el.dataset.infinity === "true") {
+        el.textContent = "∞";
+        return;
+      }
+      const target = Number(el.dataset.target) || 0;
+      const suffix = el.dataset.suffix || "";
+      const start = performance.now();
+      function tick(now) {
+        const t = Math.min((now - start) / duration, 1);
+        const ease = 1 - Math.pow(1 - t, 3);
+        el.textContent = Math.floor(target * ease) + suffix;
+        if (t < 1) requestAnimationFrame(tick);
+        else el.textContent = target + suffix;
+      }
+      requestAnimationFrame(tick);
+    }
+
+    const impactStatsObs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && !impactStatsAnimated) {
+            impactStatsAnimated = true;
+            entry.target.classList.add("visible");
+            entry.target.querySelectorAll(".impact-num").forEach((el) => animateCounter(el));
+          }
+        });
+      },
+      { threshold: 0.35 }
+    );
+
+    const impactStatsEl = document.getElementById("impactStats");
+    if (impactStatsEl) impactStatsObs.observe(impactStatsEl);
+
+    /* ═══════════════════════════════════════
+       MATRIX RAIN EASTER EGG
+    ═══════════════════════════════════════ */
+    let keySequence = "";
+    let matrixRunning = false;
+    let matrixAnimId = null;
+    const matrixChars = "01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン";
+
+    function triggerMatrixRain() {
+      if (matrixRunning) return;
+      matrixRunning = true;
+      const overlay = document.getElementById("matrixOverlay");
+      const mCanvas = document.getElementById("matrixCanvas");
+      const mCtx = mCanvas.getContext("2d");
+      const msg = document.getElementById("matrixMessage");
+
+      overlay.classList.add("active");
+      overlay.classList.remove("fade-out");
+      msg.classList.add("show");
+
+      mCanvas.width = window.innerWidth;
+      mCanvas.height = window.innerHeight;
+      const fontSize = 14;
+      const columns = Math.floor(mCanvas.width / fontSize);
+      const drops = Array.from({ length: columns }, () => Math.random() * -50);
+
+      function drawMatrix() {
+        mCtx.fillStyle = "rgba(0, 0, 0, 0.08)";
+        mCtx.fillRect(0, 0, mCanvas.width, mCanvas.height);
+        mCtx.fillStyle = "#0f0";
+        mCtx.font = fontSize + "px monospace";
+        for (let i = 0; i < drops.length; i++) {
+          const char = matrixChars[Math.floor(Math.random() * matrixChars.length)];
+          mCtx.fillText(char, i * fontSize, drops[i] * fontSize);
+          if (drops[i] * fontSize > mCanvas.height && Math.random() > 0.975) {
+            drops[i] = 0;
+          }
+          drops[i]++;
+        }
+        matrixAnimId = requestAnimationFrame(drawMatrix);
+      }
+      drawMatrix();
+
+      setTimeout(() => {
+        overlay.classList.add("fade-out");
+        msg.classList.remove("show");
+        setTimeout(() => {
+          if (matrixAnimId) cancelAnimationFrame(matrixAnimId);
+          matrixAnimId = null;
+          mCtx.clearRect(0, 0, mCanvas.width, mCanvas.height);
+          overlay.classList.remove("active", "fade-out");
+          matrixRunning = false;
+        }, 600);
+      }, 3000);
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.target.matches("input, textarea, select")) return;
+      if (e.key.length !== 1) return;
+      keySequence = (keySequence + e.key.toLowerCase()).slice(-3);
+      if (keySequence === "dev") {
+        keySequence = "";
+        triggerMatrixRain();
+      }
+    });
+
+    /* ═══════════════════════════════════════
+       SCROLL & REVEAL
+    ═══════════════════════════════════════ */
+    document.getElementById("exploreBtn").addEventListener("click", () => {
+      document.getElementById("features").scrollIntoView({ behavior: "smooth" });
+    });
+
+    document.querySelectorAll("[data-goto]").forEach((el) => {
+      el.addEventListener("click", () => {
+        document.getElementById(el.dataset.goto).scrollIntoView({ behavior: "smooth" });
+      });
+    });
+
+    const revealEls = document.querySelectorAll(".reveal");
+    const sectionObs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            const sec = entry.target.closest("[data-section]")?.dataset.section
+              || entry.target.id;
+            if (sec) updateNav(sec);
+            if (entry.target.id === "footer" || entry.target.closest("#footer")) {
+              triggerBurst();
+            }
+          }
+        });
+      },
+      { threshold: 0.15, rootMargin: "-10% 0px" }
+    );
+
+    revealEls.forEach((el) => sectionObs.observe(el));
+
+    const cardEnterObs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+          }
+        });
+      },
+      { threshold: 0.2, rootMargin: "0px 0px -8% 0px" }
+    );
+    document.querySelectorAll(".card-enter").forEach((card) => cardEnterObs.observe(card));
+
+    const screenObs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            updateNav(entry.target.dataset.section);
+            document.getElementById("scrollHint").style.opacity =
+              entry.target.id === "hero" ? "1" : "0";
+            if (entry.target.id === "footer" && entry.intersectionRatio > 0.5) {
+              triggerBurst();
+            }
+          }
+        });
+      },
+      { threshold: 0.45 }
+    );
+
+    document.querySelectorAll(".screen").forEach((s) => screenObs.observe(s));
+
+    function updateNav(id) {
+      document.querySelectorAll(".nav-links a").forEach((a) => {
+        a.classList.toggle("active", a.dataset.section === id);
+      });
+    }
+
+    /* ═══════════════════════════════════════
+       DATA VIZ
+    ═══════════════════════════════════════ */
+    let rawRows = [];
+    let columns = [];
+    let sortCol = null;
+    let sortDir = 1;
+    let chartInstance = null;
+    let chartType = "bar";
+    let dupRowIndices = new Set();
+    let nullCount = 0;
+
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("fileInput");
+
+    function parseCSV(text) {
+      const lines = text.trim().split(/\r?\n/).filter(Boolean);
+      if (!lines.length) return [];
+      const delim = lines[0].includes("\t") ? "\t"
+        : lines[0].split(";").length > lines[0].split(",").length ? ";" : ",";
+      const parseLine = (line) => {
+        const out = [];
+        let cur = "";
+        let inQ = false;
+        for (let i = 0; i < line.length; i++) {
+          const c = line[i];
+          if (c === '"') { inQ = !inQ; continue; }
+          if (!inQ && c === delim) { out.push(cur.trim()); cur = ""; continue; }
+          cur += c;
+        }
+        out.push(cur.trim());
+        return out;
+      };
+      const headers = parseLine(lines[0]).map((h) => h.replace(/^"|"$/g, ""));
+      return lines.slice(1).map((line) => {
+        const cells = parseLine(line);
+        const row = {};
+        headers.forEach((h, i) => {
+          row[h] = (cells[i] ?? "").replace(/^"|"$/g, "");
+        });
+        return row;
+      });
+    }
+
+    function normalizeData(data) {
+      if (!Array.isArray(data)) {
+        if (data && typeof data === "object") {
+          const key = Object.keys(data).find((k) => Array.isArray(data[k]));
+          if (key) return normalizeData(data[key]);
+          return [data];
+        }
+        return [];
+      }
+      return data.map((item) =>
+        typeof item === "object" && item !== null ? item : { value: item }
+      );
+    }
+
+    function rowSignature(row) {
+      return columns.map((c) => String(row[c] ?? "")).join("\x00");
+    }
+
+    function analyzeData() {
+      nullCount = 0;
+      dupRowIndices = new Set();
+      const seen = new Map();
+      rawRows.forEach((row, i) => {
+        let hasNull = false;
+        columns.forEach((c) => {
+          const v = row[c];
+          if (v === "" || v == null || String(v).trim() === "") {
+            nullCount++;
+            hasNull = true;
+          }
+        });
+        const sig = rowSignature(row);
+        if (seen.has(sig)) {
+          dupRowIndices.add(i);
+          dupRowIndices.add(seen.get(sig));
+        } else seen.set(sig, i);
+      });
+      document.getElementById("statRows").textContent = rawRows.length;
+      document.getElementById("statCols").textContent = columns.length;
+      document.getElementById("statNull").textContent = nullCount;
+      document.getElementById("statDup").textContent = dupRowIndices.size;
+      const alerts = [];
+      if (nullCount > 0) alerts.push(`Found ${nullCount} empty cell(s) — rows highlighted in red`);
+      if (dupRowIndices.size > 0) alerts.push(`Found ${dupRowIndices.size} duplicate row(s) — highlighted in yellow`);
+      const bar = document.getElementById("alertBar");
+      if (alerts.length) {
+        bar.textContent = alerts.join(" · ");
+        bar.classList.add("show");
+      } else {
+        bar.classList.remove("show");
+      }
+    }
+
+    function loadFile(file) {
+      const ext = (file.name.split(".").pop() || "").toLowerCase();
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          let rows;
+          if (ext === "csv") rows = parseCSV(reader.result);
+          else rows = normalizeData(JSON.parse(reader.result));
+          if (!rows.length) throw new Error("No valid data found");
+          rawRows = rows;
+          columns = Object.keys(rows.reduce((a, r) => ({ ...a, ...r }), {}));
+          sortCol = null;
+          sortDir = 1;
+          document.getElementById("searchInput").value = "";
+          analyzeData();
+          document.getElementById("statsRow").style.display = "grid";
+          document.getElementById("dataPanel").style.display = "block";
+          document.getElementById("emptyData").style.display = "none";
+          render();
+        } catch (e) {
+          alert("Parse failed: " + e.message);
+        }
+      };
+      reader.readAsText(file, "UTF-8");
+    }
+
+    function isNumericCol(col) {
+      const vals = rawRows.map((r) => r[col]).filter((v) => v !== "" && v != null);
+      return vals.length > 0 && vals.every((v) => !isNaN(Number(String(v).replace(/,/g, ""))));
+    }
+
+    function rowHasNull(row) {
+      return columns.some((c) => {
+        const v = row[c];
+        return v === "" || v == null || String(v).trim() === "";
+      });
+    }
+
+    function getFilteredRows() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      let rows = rawRows.map((row, i) => ({ row, i }));
+      if (q) {
+        rows = rows.filter(({ row }) =>
+          columns.some((c) => String(row[c] ?? "").toLowerCase().includes(q))
+        );
+      }
+      if (sortCol != null) {
+        rows.sort((a, b) => {
+          const va = a.row[sortCol];
+          const vb = b.row[sortCol];
+          const na = Number(String(va).replace(/,/g, ""));
+          const nb = Number(String(vb).replace(/,/g, ""));
+          if (!isNaN(na) && !isNaN(nb) && String(va) !== "" && String(vb) !== "") {
+            return (na - nb) * sortDir;
+          }
+          return String(va).localeCompare(String(vb), "en") * sortDir;
+        });
+      }
+      return rows;
+    }
+
+    function escapeHtml(s) {
+      const d = document.createElement("div");
+      d.textContent = s;
+      return d.innerHTML;
+    }
+
+    function escapeAttr(s) {
+      return s.replace(/"/g, "&quot;");
+    }
+
+    function renderTable(items) {
+      const head = document.getElementById("tableHead");
+      const body = document.getElementById("tableBody");
+      head.innerHTML = "<tr>" + columns.map((c) => {
+        const cls = sortCol === c ? (sortDir > 0 ? "sorted-asc" : "sorted-desc") : "";
+        return `<th class="${cls}" data-col="${escapeAttr(c)}">${escapeHtml(c)}</th>`;
+      }).join("") + "</tr>";
+      head.querySelectorAll("th").forEach((th) => {
+        th.onclick = () => {
+          const col = th.dataset.col;
+          if (sortCol === col) sortDir *= -1;
+          else { sortCol = col; sortDir = 1; }
+          render();
+        };
+      });
+      body.innerHTML = items.map(({ row, i }) => {
+        const cls = [
+          rowHasNull(row) ? "row-null" : "",
+          dupRowIndices.has(i) ? "row-dup" : "",
+        ].filter(Boolean).join(" ");
+        return `<tr class="${cls}">` + columns.map((c) =>
+          `<td>${escapeHtml(String(row[c] ?? ""))}</td>`
+        ).join("") + "</tr>";
+      }).join("");
+    }
+
+    function setupChart() {
+      const numericCols = columns.filter(isNumericCol);
+      if (!numericCols.length) return;
+      const labelCandidates = columns.filter((c) => !isNumericCol(c));
+      const labelOpts = labelCandidates.length ? labelCandidates : columns;
+      document.getElementById("labelCol").innerHTML = labelOpts
+        .map((c) => `<option value="${escapeAttr(c)}">${escapeHtml(c)}</option>`).join("");
+      document.getElementById("valueCol").innerHTML = numericCols
+        .map((c) => `<option value="${escapeAttr(c)}">${escapeHtml(c)}</option>`).join("");
+      drawChart();
+    }
+
+    function drawChart() {
+      const items = getFilteredRows().slice(0, 40);
+      const labelCol = document.getElementById("labelCol").value;
+      const valueCol = document.getElementById("valueCol").value;
+      const labels = items.map(({ row }, idx) =>
+        String(row[labelCol] ?? "").slice(0, 20) || `#${idx + 1}`
+      );
+      const values = items.map(({ row }) =>
+        Number(String(row[valueCol]).replace(/,/g, "")) || 0
+      );
+      const ctx = document.getElementById("chartCanvas").getContext("2d");
+      if (chartInstance) chartInstance.destroy();
+      const colors = values.map((_, i) => {
+        const t = i / Math.max(values.length - 1, 1);
+        return `rgba(${99 + 69 * t}, ${102 - 17 * t}, ${241 + 6 * t}, 0.75)`;
+      });
+      const isPie = chartType === "pie";
+      chartInstance = new Chart(ctx, {
+        type: chartType,
+        data: {
+          labels,
+          datasets: [{
+            label: valueCol,
+            data: values,
+            backgroundColor: isPie ? colors : "rgba(99, 102, 241, 0.5)",
+            borderColor: isPie ? colors.map((c) => c.replace("0.75", "1")) : "#a855f7",
+            borderWidth: isPie ? 1 : 2,
+            fill: chartType === "line",
+            tension: 0.35,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: "#8b8b9e" } } },
+          ...(isPie ? {} : {
+            scales: {
+              x: { ticks: { color: "#8b8b9e" }, grid: { color: "rgba(255,255,255,0.04)" } },
+              y: { ticks: { color: "#8b8b9e" }, grid: { color: "rgba(255,255,255,0.06)" } },
+            },
+          }),
+        },
+      });
+    }
+
+    function exportCSV() {
+      const items = getFilteredRows();
+      const esc = (v) => {
+        const s = String(v ?? "");
+        return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+      const csv = [
+        columns.join(","),
+        ...items.map(({ row }) => columns.map((c) => esc(row[c])).join(",")),
+      ].join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+      a.download = "devkit-export.csv";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function render() {
+      if (!rawRows.length) return;
+      const items = getFilteredRows();
+      renderTable(items);
+      setupChart();
+    }
+
+    dropzone.onclick = () => fileInput.click();
+    fileInput.onchange = (e) => {
+      const f = e.target.files[0];
+      if (f) loadFile(f);
+      e.target.value = "";
+    };
+    ["dragenter", "dragover"].forEach((ev) => {
+      dropzone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        dropzone.classList.add("dragover");
+      });
+    });
+    ["dragleave", "drop"].forEach((ev) => {
+      dropzone.addEventListener(ev, () => dropzone.classList.remove("dragover"));
+    });
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      const f = e.dataTransfer.files[0];
+      if (f) loadFile(f);
+    });
+    document.getElementById("searchInput").addEventListener("input", render);
+    document.getElementById("exportBtn").addEventListener("click", exportCSV);
+    document.getElementById("labelCol").addEventListener("change", drawChart);
+    document.getElementById("valueCol").addEventListener("change", drawChart);
+    document.querySelectorAll("[data-chart]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        chartType = btn.dataset.chart;
+        drawChart();
+      });
+    });
+
+    /* ═══════════════════════════════════════
+       PROMPT LAB — SCENE-AWARE GENERATOR
+    ═══════════════════════════════════════ */
+    let currentScene = "writing";
+    let lastGeneratedPrompt = "";
+    let typingAbort = false;
+
+    const templates = [
+      {
+        goal: "Write a technical blog on how AI tools boost developer productivity",
+        audience: "Developers with technical background; professional but approachable; ~1500 words",
+        extra: "Include subheadings, code example placeholders, conclusion, and call to action",
+      },
+      {
+        goal: "Create a reusable React data table component with sorting and filtering",
+        audience: "TypeScript + React 18; follow best practices",
+        extra: "Provide Props types, usage example, and accessibility notes",
+      },
+      {
+        goal: "Write core landing-page copy for a SaaS analytics product",
+        audience: "SMB decision-makers; emphasize ROI and ease of use",
+        extra: "Include headline, subheadline, 3 value props, and CTA button copy",
+      },
+    ];
+
+    document.querySelectorAll(".scene-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".scene-chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        currentScene = chip.dataset.scene;
+      });
+    });
+
+    document.querySelectorAll("[data-template]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const t = templates[Number(btn.dataset.template)];
+        document.getElementById("goalInput").value = t.goal;
+        document.getElementById("audienceInput").value = t.audience;
+        document.getElementById("extraInput").value = t.extra;
+      });
+    });
+
+    function readPromptInputs() {
+      return {
+        goal: document.getElementById("goalInput").value.trim(),
+        audience: document.getElementById("audienceInput").value.trim(),
+        extra: document.getElementById("extraInput").value.trim(),
+      };
+    }
+
+    function inferGoal(goal, scene) {
+      if (goal) return goal;
+      const defaults = {
+        writing: "Create compelling written content that informs, engages, and drives the reader toward a clear takeaway",
+        code: "Build a reliable, maintainable software solution that solves the stated user or business problem",
+        design: "Design a cohesive visual experience that communicates the core message with clarity and impact",
+        marketing: "Craft persuasive copy that captures attention and motivates the target audience to take action",
+        analysis: "Analyze the situation systematically and produce evidence-based insights with clear recommendations",
+      };
+      return defaults[scene] || defaults.writing;
+    }
+
+    function inferAudience(audience, goal, scene) {
+      if (audience) return audience;
+      const g = goal.toLowerCase();
+      if (/developer|engineer|programmer|technical|api|code|react|python|typescript/i.test(g)) {
+        return "technical practitioners who value precision, examples, and actionable detail";
+      }
+      if (/executive|leadership|stakeholder|board|strategy/i.test(g)) {
+        return "decision-makers who need concise insights and business impact";
+      }
+      if (/customer|user|consumer|buyer/i.test(g)) {
+        return "end users seeking clarity, trust, and a straightforward path forward";
+      }
+      const fallbacks = {
+        writing: "readers who appreciate clear structure, strong narrative flow, and purposeful language",
+        code: "engineering teams expecting production-quality, well-documented implementations",
+        design: "users and stakeholders evaluating usability, aesthetics, and brand alignment",
+        marketing: "prospects at varying awareness stages who respond to benefit-led messaging",
+        analysis: "analysts and leaders who need rigorous findings tied to decisions",
+      };
+      return fallbacks[scene];
+    }
+
+    function inferStyle(audienceField, scene) {
+      if (audienceField) return audienceField;
+      const styles = {
+        writing: "clear, engaging prose with strong pacing; vary sentence length; use concrete examples where helpful",
+        code: "idiomatic patterns, meaningful names, inline comments for non-obvious logic, and brief rationale for architecture choices",
+        design: "modern, accessible layout; consistent spacing and type scale; purposeful color; mobile-friendly hierarchy",
+        marketing: "benefit-first headlines, scannable structure, social proof where relevant, urgency without hype",
+        analysis: "neutral tone, numbered findings, quantify impact where possible, separate facts from interpretation",
+      };
+      return styles[scene];
+    }
+
+    function inferExtra(extra, goal, scene) {
+      if (extra) return extra;
+      const extras = {
+        writing: "Use active voice; avoid filler; end with a memorable closing line or call to action",
+        code: "Include error handling edge cases; prefer readability over cleverness; note assumptions",
+        design: "Meet WCAG contrast basics; specify states (hover, focus, empty); keep components reusable",
+        marketing: "Lead with the strongest hook; one primary CTA; align proof points with audience objections",
+        analysis: "Cite assumptions explicitly; flag data gaps; keep recommendations prioritized by impact and effort",
+      };
+      return extras[scene];
+    }
+
+    function inferToneFromStyle(style, scene) {
+      const s = style.toLowerCase();
+      if (/professional|formal|authoritative/i.test(s)) return "professional";
+      if (/friendly|conversational|approachable/i.test(s)) return "warm and conversational";
+      if (/technical|precise|concise/i.test(s)) return "precise and authoritative";
+      if (/bold|energetic|punchy/i.test(s)) return "bold and energetic";
+      if (/elegant|refined|literary/i.test(s)) return "refined and literary";
+      const tones = {
+        writing: "versatile and engaging",
+        code: "direct and technical",
+        design: "visual and intentional",
+        marketing: "persuasive and benefit-led",
+        analysis: "objective and analytical",
+      };
+      return tones[scene];
+    }
+
+    function inferStyleAdjective(style, scene) {
+      const s = (style + scene).toLowerCase();
+      if (/minimal|clean|modern/i.test(s)) return "polished and intentional";
+      if (/bold|energetic|punchy/i.test(s)) return "dynamic and confident";
+      if (/warm|friendly|empat/i.test(s)) return "human and approachable";
+      if (/technical|precise/i.test(s)) return "rigorous and clear";
+      const adj = {
+        writing: "compelling",
+        code: "maintainable",
+        design: "cohesive",
+        marketing: "conversion-minded",
+        analysis: "insight-driven",
+      };
+      return adj[scene];
+    }
+
+    function inferWritePriority(style, goal) {
+      const blob = (style + " " + goal).toLowerCase();
+      if (/persuad|convert|sell|cta|buy|signup|marketing/i.test(blob)) return "persuasion";
+      if (/emotion|story|narrative|empathy|feel|inspire/i.test(blob)) return "emotion";
+      return "clarity";
+    }
+
+    function inferTechContext(goal, extra) {
+      const blob = (goal + " " + extra).toLowerCase();
+      if (/full.?stack|frontend|backend|api|database/i.test(blob)) {
+        return "Full-stack or multi-tier application development with integration across UI, services, and data";
+      }
+      if (/react|vue|angular|svelte|next\.?js/i.test(blob)) {
+        return "Modern frontend engineering with component-based architecture and client-side state management";
+      }
+      if (/node|express|fastapi|django|flask|spring/i.test(blob)) {
+        return "Backend service development with APIs, business logic, and persistence layers";
+      }
+      if (/python|pandas|data|ml|machine learning/i.test(blob)) {
+        return "Python-centric development, potentially involving data processing or ML workflows";
+      }
+      if (/mobile|ios|android|react native|flutter/i.test(blob)) {
+        return "Cross-platform or native mobile application development";
+      }
+      if (/devops|ci\/cd|docker|kubernetes|infra/i.test(blob)) {
+        return "Infrastructure, deployment, and operational reliability concerns";
+      }
+      return "General software engineering context requiring production-ready, testable implementation";
+    }
+
+    function rewriteTechnicalTask(goal) {
+      const g = goal.trim();
+      if (/^implement|^build|^create|^develop|^refactor|^fix|^add/i.test(g)) {
+        return g.endsWith(".") ? g : g + ".";
+      }
+      return `Implement and deliver: ${g}. Follow established patterns, handle edge cases, and document public interfaces.`;
+    }
+
+    function inferLangFramework(goal, extra) {
+      const blob = (goal + " " + extra).toLowerCase();
+      if (/typescript.*react|react.*typescript/i.test(blob)) return "TypeScript / React";
+      if (/typescript/i.test(blob)) return "TypeScript";
+      if (/react/i.test(blob)) return "JavaScript (React)";
+      if (/vue/i.test(blob)) return "JavaScript (Vue)";
+      if (/angular/i.test(blob)) return "TypeScript (Angular)";
+      if (/python|django|flask|fastapi/i.test(blob)) return "Python";
+      if (/node\.?js|express/i.test(blob)) return "Node.js";
+      if (/java|spring/i.test(blob)) return "Java";
+      if (/go\b|golang/i.test(blob)) return "Go";
+      if (/rust/i.test(blob)) return "Rust";
+      if (/html|css|javascript/i.test(blob)) return "HTML / CSS / JavaScript";
+      return "Infer the most appropriate language and framework from the task description";
+    }
+
+    function extractMoodKeywords(style, goal) {
+      const blob = (style + " " + goal).toLowerCase();
+      const moods = [];
+      if (/minimal|clean/i.test(blob)) moods.push("minimal");
+      if (/modern|contemporary/i.test(blob)) moods.push("modern");
+      if (/bold|vibrant|energetic/i.test(blob)) moods.push("bold");
+      if (/elegant|premium|luxury/i.test(blob)) moods.push("refined");
+      if (/playful|fun/i.test(blob)) moods.push("playful");
+      if (/dark|noir/i.test(blob)) moods.push("dark-mode friendly");
+      if (/accessible|inclusive/i.test(blob)) moods.push("accessible");
+      if (moods.length) return moods.join(", ") + " aesthetic with consistent visual language";
+      return "modern, clean, and purposeful with strong visual hierarchy";
+    }
+
+    function inferDesignFormat(goal) {
+      const g = goal.toLowerCase();
+      if (/landing|homepage|web page/i.test(g)) return "responsive landing page";
+      if (/dashboard|admin/i.test(g)) return "dashboard interface";
+      if (/mobile|app screen/i.test(g)) return "mobile app screen flow";
+      if (/logo|brand/i.test(g)) return "brand identity system";
+      if (/icon|illustration/i.test(g)) return "icon set or illustration suite";
+      if (/slide|deck|presentation/i.test(g)) return "presentation deck";
+      return "high-fidelity UI concept";
+    }
+
+    function inferCoreMessage(goal) {
+      const cleaned = goal.replace(/^(design|create|build|write)\s+/i, "").trim();
+      return cleaned || "the primary value proposition and user benefit";
+    }
+
+    function inferMarketingFormat(goal) {
+      const g = goal.toLowerCase();
+      if (/email|newsletter/i.test(g)) return "email campaign copy";
+      if (/social|twitter|linkedin|instagram/i.test(g)) return "social media post series";
+      if (/ad|ppc|google ads/i.test(g)) return "paid ad variations";
+      if (/landing|homepage/i.test(g)) return "landing page copy";
+      if (/blog|article/i.test(g)) return "blog post";
+      if (/product description/i.test(g)) return "product description";
+      return "conversion-focused marketing copy";
+    }
+
+    function inferCTA(goal) {
+      const g = goal.toLowerCase();
+      if (/sign.?up|register|subscribe|join/i.test(g)) return "Drive sign-ups with a frictionless registration CTA above the fold";
+      if (/buy|purchase|order|shop/i.test(g)) return "Push purchase with clear pricing, urgency, and risk reversal";
+      if (/download|try|demo|free trial/i.test(g)) return "Highlight trial or download as the primary next step";
+      if (/book|schedule|consult|contact/i.test(g)) return "Book a call or consultation as the main action";
+      if (/learn more|discover/i.test(g)) return "Tease value and route to a deeper content or product page";
+      return "Close with a single, unmistakable call-to-action aligned to the core message";
+    }
+
+    function inferOptimization(goal) {
+      const g = goal.toLowerCase();
+      if (/awareness|brand|reach|visibility|introduc/i.test(g)) return "awareness";
+      if (/click|traffic|visit|ctr|engagement/i.test(g)) return "clicks";
+      return "conversion";
+    }
+
+    function inferAnalysisFramework(goal) {
+      const g = goal.toLowerCase();
+      if (/swot|strength|weakness|opportunity|threat/i.test(g)) return "SWOT analysis";
+      if (/compare|versus|\bvs\b|benchmark|competitor/i.test(g)) return "comparative analysis";
+      if (/root cause|5 whys|first principles|why/i.test(g)) return "first principles decomposition";
+      if (/cost|benefit|roi|financial/i.test(g)) return "cost–benefit and ROI framing";
+      if (/user|customer|journey|funnel/i.test(g)) return "journey and funnel analysis";
+      if (/risk/i.test(g)) return "risk assessment matrix";
+      return "structured decomposition with evidence, then synthesis into recommendations";
+    }
+
+    function buildPromptContext() {
+      const raw = readPromptInputs();
+      const goal = inferGoal(raw.goal, currentScene);
+      const audience = inferAudience(raw.audience, goal, currentScene);
+      const style = raw.audience ? raw.audience : inferStyle("", currentScene);
+      const extra = inferExtra(raw.extra, goal, currentScene);
+      return { goal, audience, style, extra, raw };
+    }
+
+    function buildWritingPrompt(ctx) {
+      const tone = inferToneFromStyle(ctx.style, "writing");
+      const adjective = inferStyleAdjective(ctx.style, "writing");
+      const priority = inferWritePriority(ctx.style, ctx.goal);
+      return `You are a ${tone} writer crafting content for ${ctx.audience}.
+
+Task: ${ctx.goal}
+Voice & Style: ${ctx.style}
+Additional constraints: ${ctx.extra}
+
+Write in a way that feels ${adjective}, and prioritize ${priority} above all.`;
+    }
+
+    function buildCodePrompt(ctx) {
+      const context = inferTechContext(ctx.goal, ctx.extra);
+      const task = rewriteTechnicalTask(ctx.goal);
+      const stack = inferLangFramework(ctx.goal, ctx.extra);
+      const audienceLine = ctx.raw.audience
+        ? ctx.raw.audience
+        : `${ctx.audience} — code should match their expertise level`;
+      return `### Context
+${context}
+
+### Task
+${task}
+
+### Constraints
+- Language/framework: ${stack}
+- Audience: ${audienceLine}
+- ${ctx.extra}
+
+### Output Format
+Provide clean, commented code with a brief explanation of key decisions.`;
+    }
+
+    function buildDesignPrompt(ctx) {
+      const mood = extractMoodKeywords(ctx.style, ctx.goal);
+      const format = inferDesignFormat(ctx.goal);
+      const message = inferCoreMessage(ctx.goal);
+      const adjective = inferStyleAdjective(ctx.style, "design");
+      return `Design brief for: ${ctx.goal}
+Target audience: ${ctx.audience}
+Visual direction: ${mood}
+Deliverable: A ${format} that communicates ${message}
+Constraints: ${ctx.extra}
+Prioritize visual hierarchy and ensure the design feels ${adjective}.`;
+    }
+
+    function buildMarketingPrompt(ctx) {
+      const format = inferMarketingFormat(ctx.goal);
+      const cta = inferCTA(ctx.goal);
+      const opt = inferOptimization(ctx.goal);
+      return `You are a senior copywriter. Write ${format} for ${ctx.audience}.
+Core message: ${ctx.goal}
+Tone: ${ctx.style}
+CTA direction: ${cta}
+Constraints: ${ctx.extra}
+Optimize for ${opt} and lead with the strongest hook.`;
+    }
+
+    function buildAnalysisPrompt(ctx) {
+      const framework = inferAnalysisFramework(ctx.goal);
+      const depth = ctx.raw.extra
+        ? ctx.extra
+        : "comprehensive with actionable insights and explicit assumptions";
+      return `Analytical task: ${ctx.goal}
+Approach: Break this down using ${framework}
+Audience for findings: ${ctx.audience}
+Depth required: ${depth}
+
+Structure your response with: Executive Summary → Key Findings → Implications → Recommendations.`;
+    }
+
+    const promptBuilders = {
+      writing: buildWritingPrompt,
+      code: buildCodePrompt,
+      design: buildDesignPrompt,
+      marketing: buildMarketingPrompt,
+      analysis: buildAnalysisPrompt,
+    };
+
+    function buildPrompt() {
+      const ctx = buildPromptContext();
+      const builder = promptBuilders[currentScene] || buildWritingPrompt;
+      return builder(ctx);
+    }
+
+    async function typePromptIntoOutput(el, text, ms = 15) {
+      typingAbort = false;
+      el.textContent = "";
+      el.classList.remove("has-content");
+      el.classList.add("is-typing");
+      for (let i = 0; i < text.length; i++) {
+        if (typingAbort) break;
+        el.textContent = text.slice(0, i + 1);
+        await new Promise((r) => setTimeout(r, ms));
+      }
+      el.textContent = text;
+      el.classList.remove("is-typing");
+      el.classList.add("has-content");
+    }
+
+    document.getElementById("generateBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("generateBtn");
+      const out = document.getElementById("outputBox");
+      const copyBtn = document.getElementById("copyBtn");
+      btn.classList.add("loading");
+      btn.textContent = "Generating...";
+      typingAbort = true;
+      out.textContent = "";
+      out.classList.remove("has-content", "is-typing");
+      copyBtn.disabled = true;
+      await new Promise((r) => setTimeout(r, 800));
+      const text = buildPrompt();
+      lastGeneratedPrompt = text;
+      typingAbort = false;
+      await typePromptIntoOutput(out, text, 15);
+      copyBtn.disabled = false;
+      btn.classList.remove("loading");
+      btn.textContent = "Generate Prompt →";
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", () => {
+      const text = lastGeneratedPrompt || document.getElementById("outputBox").textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        document.getElementById("copyBtn").textContent = "Copied ✓";
+        setTimeout(() => {
+          document.getElementById("copyBtn").textContent = "Copy to Clipboard";
+        }, 2000);
+      });
+    });
+
+    /* ═══════════════════════════════════════
+       3D TILT CARDS (Screen 2)
+    ═══════════════════════════════════════ */
+    const TILT_MAX = 15;
+
+    document.querySelectorAll(".tilt-card").forEach((card) => {
+      const glow = card.querySelector(".card-glow");
+
+      card.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const px = (x / rect.width) * 2 - 1;
+        const py = (y / rect.height) * 2 - 1;
+        const rotY = px * TILT_MAX;
+        const rotX = -py * TILT_MAX;
+        card.classList.add("is-tilting");
+        card.style.transform = `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-6px)`;
+        card.style.boxShadow = "0 20px 50px rgba(99, 102, 241, 0.25)";
+        if (glow) {
+          glow.style.left = x + "px";
+          glow.style.top = y + "px";
+        }
+      });
+
+      card.addEventListener("mouseleave", () => {
+        card.classList.remove("is-tilting");
+        card.style.transform = "perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0)";
+        card.style.boxShadow = "";
+      });
+    });
+
+    /* ═══════════════════════════════════════
+       CURSOR COMET TRAIL
+    ═══════════════════════════════════════ */
+    const cursorDot = document.getElementById("cursorDot");
+    const cursorTrailEl = document.getElementById("cursorTrail");
+    const TRAIL_LEN = 20;
+    const trailDots = [];
+    const trailPos = Array.from({ length: TRAIL_LEN }, () => ({ x: 0, y: 0 }));
+    let cursorX = window.innerWidth / 2;
+    let cursorY = window.innerHeight / 2;
+
+    for (let i = 0; i < TRAIL_LEN; i++) {
+      const dot = document.createElement("div");
+      dot.className = "cursor-trail-dot";
+      const t = i / TRAIL_LEN;
+      const size = 8 * (1 - t * 0.65);
+      dot.style.width = size + "px";
+      dot.style.height = size + "px";
+      dot.style.opacity = String(0.55 * (1 - t));
+      dot.style.boxShadow = `0 0 ${6 * (1 - t)}px rgba(99, 102, 241, ${0.5 * (1 - t)})`;
+      cursorTrailEl.appendChild(dot);
+      trailDots.push(dot);
+    }
+
+    window.addEventListener("mousemove", (e) => {
+      cursorX = e.clientX;
+      cursorY = e.clientY;
+    });
+
+    function animateCursor() {
+      cursorDot.style.left = cursorX + "px";
+      cursorDot.style.top = cursorY + "px";
+
+      trailPos[0].x = cursorX;
+      trailPos[0].y = cursorY;
+      for (let i = 1; i < TRAIL_LEN; i++) {
+        trailPos[i].x += (trailPos[i - 1].x - trailPos[i].x) * 0.28;
+        trailPos[i].y += (trailPos[i - 1].y - trailPos[i].y) * 0.28;
+      }
+      trailDots.forEach((dot, i) => {
+        dot.style.left = trailPos[i].x + "px";
+        dot.style.top = trailPos[i].y + "px";
+      });
+      requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+
+    /* ═══════════════════════════════════════
+       CODE BEAUTIFIER
+    ═══════════════════════════════════════ */
+    const prismLangMap = {
+      javascript: "javascript",
+      python: "python",
+      markup: "markup",
+      css: "css",
+      json: "json",
+    };
+
+    function beautifyJSON(code) {
+      return JSON.stringify(JSON.parse(code), null, 2);
+    }
+
+    function beautifyBraces(code) {
+      let out = "";
+      let depth = 0;
+      const indent = "  ";
+      const normalized = code
+        .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/\n/g, "\u200B"))
+        .replace(/\{/g, " {\n")
+        .replace(/\}/g, "\n}\n")
+        .replace(/;/g, ";\n")
+        .replace(/\u200B/g, "\n");
+      const lines = normalized.split("\n");
+      for (let raw of lines) {
+        let line = raw.trim();
+        if (!line) continue;
+        if (/^\}/.test(line)) depth = Math.max(0, depth - 1);
+        out += indent.repeat(depth) + line + "\n";
+        if (/\{$/.test(line) || /\{\s*$/.test(line)) depth++;
+      }
+      return out.trimEnd();
+    }
+
+    function beautifyHTML(code) {
+      let formatted = "";
+      let depth = 0;
+      const indent = "  ";
+      const tokens = code.replace(/>\s*</g, ">\n<").split("\n");
+      for (let line of tokens) {
+        line = line.trim();
+        if (!line) continue;
+        if (/^<\/\w/.test(line)) depth = Math.max(0, depth - 1);
+        formatted += indent.repeat(depth) + line + "\n";
+        if (/^<\w[^>]*[^/]>$/.test(line) && !/^<(br|hr|img|input|meta|link)/i.test(line)) {
+          depth++;
+        }
+      }
+      return formatted.trimEnd();
+    }
+
+    function beautifyPython(code) {
+      return code.split("\n").map((l) => l.trimEnd()).join("\n").replace(/\n{3,}/g, "\n\n");
+    }
+
+    function beautifyCode(code, lang) {
+      const trimmed = code.trim();
+      if (!trimmed) return "";
+      if (lang === "json") return beautifyJSON(trimmed);
+      if (lang === "markup") return beautifyHTML(trimmed);
+      if (lang === "css") return beautifyBraces(trimmed);
+      if (lang === "python") return beautifyPython(trimmed);
+      return beautifyBraces(trimmed);
+    }
+
+    function renderCodeOutput(text, lang) {
+      const out = document.getElementById("codeOutput");
+      const wrap = document.getElementById("codeOutputWrap");
+      const prismLang = prismLangMap[lang] || "javascript";
+      out.className = "language-" + prismLang;
+      out.textContent = text;
+      if (window.Prism) Prism.highlightElement(out);
+      wrap.classList.remove("visible");
+      requestAnimationFrame(() => wrap.classList.add("visible"));
+    }
+
+    document.getElementById("beautifyBtn").addEventListener("click", () => {
+      const lang = document.getElementById("codeLang").value;
+      const input = document.getElementById("codeInput").value;
+      try {
+        const result = beautifyCode(input, lang);
+        renderCodeOutput(result, lang);
+      } catch (err) {
+        renderCodeOutput("// Beautify error: " + err.message, lang);
+      }
+    });
+
+    document.getElementById("copyCodeBtn").addEventListener("click", () => {
+      const text = document.getElementById("codeOutput").textContent;
+      if (!text) return;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById("copyCodeBtn");
+        const orig = btn.textContent;
+        btn.textContent = "Copied ✓";
+        setTimeout(() => { btn.textContent = orig; }, 2000);
+      });
+    });
+
+    document.getElementById("codeLang").addEventListener("change", () => {
+      const out = document.getElementById("codeOutput").textContent;
+      if (out) {
+        renderCodeOutput(out, document.getElementById("codeLang").value);
+      }
+    });
+
+  </script>
+
+
+</body></html>
